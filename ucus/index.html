@@ -42,7 +42,6 @@ button.on{background:var(--v);border-color:var(--v);color:#06131f;font-weight:60
 #yuk .b i{display:block;height:100%;width:0;background:var(--v)}
 #yuk .m{color:var(--s);max-width:560px;text-align:center}
 @media(max-width:1180px){#kontrol{grid-template-columns:auto 1fr;height:104px;grid-template-rows:1fr 1fr;gap:4px 10px;padding:8px 10px}#sahne{width:min(100vw,calc((100vh - 104px)*16/9))}#sag{grid-column:1/-1;overflow-x:auto}}
-#gir{position:absolute;inset:0;z-index:6;background:var(--z);display:grid;place-content:center;gap:10px}#gir[hidden]{display:none}#gir h1{margin:0;font-size:26px;font-weight:600;letter-spacing:.02em}#gir p{margin:0;color:var(--s)}#gir label{margin-top:12px}#gir div{display:flex;gap:8px}#par{font:inherit;font-size:16px;width:260px;height:38px;padding:0 11px;color:var(--m);background:var(--y);border:1px solid var(--c);border-radius:5px}#par:focus-visible{outline:2px solid var(--v);outline-offset:1px}#gir button{height:38px;padding:0 18px}#hata{min-height:1.4em;color:#efb088!important}
 </style>
 </head>
 <body>
@@ -55,15 +54,14 @@ button.on{background:var(--v);border-color:var(--v);color:#06131f;font-weight:60
  <button id="huda" title="Göstergeler (H)">Gösterge</button><button id="tam" title="Tam ekran (F)">Tam ekran</button></div>
 </div>
 <div id="yuk"><h1>LIMULUS eVTOL</h1><div class="b"><i></i></div><div class="m">Başlatılıyor</div></div>
-<form id="gir"><h1>LIMULUS eVTOL</h1><p>Dört araçlı uçuş · parolalı sayfa</p><input type="text" name="username" value="limulus" autocomplete="username" hidden><label for="par">Parola</label><div><input id="par" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" required autofocus><button>Aç</button></div><p id="hata" role="alert"></p></form><script>
-(()=>{const S=[815588, 7505352, 17579708, 17858882, 16198474, 4706925],B="Mzoff0YE0h7PIm3IuL8uYA==",T=600000,$=q=>document.querySelector(q),b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),V="333a1f7f";let key;
+<script>
+(async()=>{const S=[815588, 7505352, 17579708, 17858882, 16198474, 4706925],V="333a1f7f",$=q=>document.querySelector(q);if(location.protocol==='http:'&&!/^(localhost|127\.)/.test(location.hostname)){location.protocol='https:';return}
 const top=S.slice(1).reduce((a,b)=>a+b,0);let got=0;
 const al=async(n,f)=>{const r=await fetch(n+'?'+V);if(!r.ok)throw new Error('ag');const d=r.body.getReader(),a=[];for(;;){const{done,value}=await d.read();if(done)break;a.push(value);if(f)f(value.length)}return new Uint8Array(await new Blob(a).arrayBuffer())};
+try{const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob("1QpDNw71+AoQ0W/z4QZViqeBWN07CFjc/N/sHzAu1AA="),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);
 const ac=async(n,u)=>new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.subarray(0,12),additionalData:new TextEncoder().encode(n)},key,u.subarray(12)));
 window.KASA={n:S.length-1,oku:async(i,f)=>{const n='p'+(i+1)+'.bin';return ac(n,await al(n,k=>{got+=k;f(Math.min(1,got/top))}))}};
-$('#yuk').hidden=true;
-$('#gir').onsubmit=async e=>{e.preventDefault();const h=$('#hata'),d=$('#gir button');d.disabled=true;h.textContent='';try{const p=$('#par').value.toUpperCase().replace(/[^A-Z0-9]/g,'');const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveKey']);key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b64(B),iterations:T},k,{name:'AES-GCM',length:256},false,['decrypt']);const u=await al('u.bin');let a;try{a=await ac('u.bin',u)}catch(x){h.textContent='Parola yanlış.';d.disabled=false;$('#par').select();return}$('#gir').hidden=true;$('#yuk').hidden=false;const s=document.createElement('script');s.textContent=new TextDecoder().decode(a);document.body.append(s)}catch(x){h.textContent='Bağlantı kurulamadı. Sayfayı yenileyip yeniden deneyin.';d.disabled=false}};
-})();
+const s=document.createElement('script');s.textContent=new TextDecoder().decode(await ac('u.bin',await al('u.bin')));document.body.append(s)}catch(e){$('#yuk .m').textContent='Açılamadı. Bağlantıyı denetleyip sayfayı yenileyin.'}})();
 </script>
 </body>
 </html>
