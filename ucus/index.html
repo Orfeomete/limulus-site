@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>LIMULUS eVTOL · Dört araçlı uçuş</title>
+<style>
+:root{--z:#050d16;--k:#081827;--y:#0d2233;--c:#24405a;--m:#e4edf0;--s:#9eb2bf;--v:#82c5c2}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--z);color:var(--m);font:14px/1.35 "Segoe UI",system-ui,sans-serif;overflow:hidden}
+#sahne{position:absolute;inset:0 0 auto 0;margin:auto;width:min(100vw,calc((100vh - 58px)*16/9));aspect-ratio:16/9;background:var(--k);touch-action:none;cursor:default}
+:fullscreen #sahne,.uyku:fullscreen #sahne{width:min(100vw,calc(100vh*16/9));bottom:0}
+#sahne canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hud{pointer-events:none}
+#kontrol{position:absolute;left:0;right:0;bottom:0;height:58px;display:grid;grid-template-columns:auto minmax(120px,1fr) auto;align-items:center;gap:12px;padding:0 14px;background:var(--k);border-top:1px solid var(--c)}
+:fullscreen #kontrol{background:#081827e6;transition:opacity .25s}
+.uyku:fullscreen #kontrol{opacity:0}
+.uyku:fullscreen{cursor:none}
+.g{display:flex;align-items:center;gap:6px}
+button{font:inherit;color:var(--m);background:var(--y);border:1px solid var(--c);border-radius:5px;height:32px;min-width:32px;padding:0 9px;cursor:pointer;white-space:nowrap}
+button:hover{border-color:var(--v)}
+button:focus-visible{outline:2px solid var(--v);outline-offset:1px}
+button.on{background:var(--v);border-color:var(--v);color:#06131f;font-weight:600}
+#oynat{width:40px}
+.b{display:flex}.b button{border-radius:0;margin-left:-1px}.b button:first-child{border-radius:5px 0 0 5px;margin-left:0}.b button:last-child{border-radius:0 5px 5px 0}
+#kam.kapali button:not(:hover){color:var(--s)}
+#orta{display:grid;gap:5px;min-width:0}
+#orta p{margin:0;display:flex;justify-content:space-between;color:var(--s);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;gap:10px;overflow:hidden}
+#zaman{position:relative;height:14px;cursor:pointer;touch-action:none}
+#zaman:before,#zaman i{content:"";position:absolute;left:0;top:5px;height:4px;border-radius:2px;background:var(--c);width:100%}
+#zaman i{background:var(--v);width:0}
+#zaman b{position:absolute;top:1px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--m);pointer-events:none}
+#zaman u{position:absolute;top:0;width:3px;height:14px;margin-left:-1px;border-radius:1px;opacity:.95}
+#ipucu,#not{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);background:#081827d9;border:1px solid var(--c);border-radius:5px;padding:6px 12px;color:var(--s);font-size:13px;pointer-events:none;white-space:nowrap}
+#yuk{position:absolute;inset:0;background:var(--z);display:grid;place-content:center;justify-items:center;gap:14px;z-index:5}
+#yuk[hidden],#ipucu[hidden],#not[hidden]{display:none}
+#not{bottom:16%;color:var(--m)}
+#yuk h1{margin:0;font-size:26px;font-weight:600;letter-spacing:.02em}
+#yuk .b{width:320px;height:4px;background:var(--c);border-radius:2px;overflow:hidden}
+#yuk .b i{display:block;height:100%;width:0;background:var(--v)}
+#yuk .m{color:var(--s);max-width:560px;text-align:center}
+@media(max-width:1180px){#kontrol{grid-template-columns:auto 1fr;height:104px;grid-template-rows:1fr 1fr;gap:4px 10px;padding:8px 10px}#sahne{width:min(100vw,calc((100vh - 104px)*16/9))}#sag{grid-column:1/-1;overflow-x:auto}}
+#gir{position:absolute;inset:0;z-index:6;background:var(--z);display:grid;place-content:center;gap:10px}#gir[hidden]{display:none}#gir h1{margin:0;font-size:26px;font-weight:600;letter-spacing:.02em}#gir p{margin:0;color:var(--s)}#gir label{margin-top:12px}#gir div{display:flex;gap:8px}#par{font:inherit;font-size:16px;width:260px;height:38px;padding:0 11px;color:var(--m);background:var(--y);border:1px solid var(--c);border-radius:5px}#par:focus-visible{outline:2px solid var(--v);outline-offset:1px}#gir button{height:38px;padding:0 18px}#hata{min-height:1.4em;color:#efb088!important}
+</style>
+</head>
+<body>
+<div id="sahne"><canvas id="gl"></canvas><canvas id="hud"></canvas><div id="ipucu" hidden>Sürükle: döndür · Tekerlek: yaklaş · Sağ tuş: kaydır · W A S D Q E: gez · R: sıfırla</div><div id="not" hidden>Chrome tümleşik ekran kartıyla çalışıyor. NVIDIA için: Windows Ayarlar › Sistem › Ekran › Grafik › Chrome › Yüksek performans, sonra Chrome'u yeniden açın.</div></div>
+<div id="kontrol">
+ <div class="g"><button id="oynat" aria-label="Oynat">▶</button><div class="b" role="group" aria-label="Hız"><button data-h="1">1×</button><button data-h="2">2×</button><button data-h="4">4×</button></div></div>
+ <div id="orta"><p><span id="dunya"></span><span id="saat"></span></p><div id="zaman"><i></i><b></b></div></div>
+ <div class="g" id="sag"><div class="b" role="group" aria-label="Görünüm"><button data-m="d" title="Dört panel (0)">Dörtlü</button><button data-m="0" title="1">V1</button><button data-m="1" title="2">V2</button><button data-m="2" title="3">V3</button><button data-m="3" title="4">V4</button></div>
+ <div class="b" id="kam" role="group" aria-label="Kamera"><button data-s="oto">Oto</button><button data-s="quarter">Çapraz</button><button data-s="front">Ön</button><button data-s="rear">Arka</button><button data-s="top">Üst</button><button data-s="city">Şehir</button><button data-s="pilot">Pilot</button><button data-s="serbest">Serbest</button></div>
+ <button id="huda" title="Göstergeler (H)">Gösterge</button><button id="tam" title="Tam ekran (F)">Tam ekran</button></div>
+</div>
+<div id="yuk"><h1>LIMULUS eVTOL</h1><div class="b"><i></i></div><div class="m">Başlatılıyor</div></div>
+<form id="gir"><h1>LIMULUS eVTOL</h1><p>Dört araçlı uçuş · parolalı sayfa</p><input type="text" name="username" value="limulus" autocomplete="username" hidden><label for="par">Parola</label><div><input id="par" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" required autofocus><button>Aç</button></div><p id="hata" role="alert"></p></form><script>
+(()=>{const S=[815588, 7505352, 17579708, 17858882, 16198474, 4706925],B="Mzoff0YE0h7PIm3IuL8uYA==",T=600000,$=q=>document.querySelector(q),b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),V="333a1f7f";let key;
+const top=S.slice(1).reduce((a,b)=>a+b,0);let got=0;
+const al=async(n,f)=>{const r=await fetch(n+'?'+V);if(!r.ok)throw new Error('ag');const d=r.body.getReader(),a=[];for(;;){const{done,value}=await d.read();if(done)break;a.push(value);if(f)f(value.length)}return new Uint8Array(await new Blob(a).arrayBuffer())};
+const ac=async(n,u)=>new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.subarray(0,12),additionalData:new TextEncoder().encode(n)},key,u.subarray(12)));
+window.KASA={n:S.length-1,oku:async(i,f)=>{const n='p'+(i+1)+'.bin';return ac(n,await al(n,k=>{got+=k;f(Math.min(1,got/top))}))}};
+$('#yuk').hidden=true;
+$('#gir').onsubmit=async e=>{e.preventDefault();const h=$('#hata'),d=$('#gir button');d.disabled=true;h.textContent='';try{const p=$('#par').value.toUpperCase().replace(/[^A-Z0-9]/g,'');const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveKey']);key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b64(B),iterations:T},k,{name:'AES-GCM',length:256},false,['decrypt']);const u=await al('u.bin');let a;try{a=await ac('u.bin',u)}catch(x){h.textContent='Parola yanlış.';d.disabled=false;$('#par').select();return}$('#gir').hidden=true;$('#yuk').hidden=false;const s=document.createElement('script');s.textContent=new TextDecoder().decode(a);document.body.append(s)}catch(x){h.textContent='Bağlantı kurulamadı. Sayfayı yenileyip yeniden deneyin.';d.disabled=false}};
+})();
+</script>
+</body>
+</html>
